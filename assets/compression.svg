@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 266" role="img" aria-labelledby="title desc">
+<title id="title">Lossless spatial block compression</title><desc id="desc">Sixteen labelled cells become three rectangles while preserving their original positions and labels.</desc>
+<rect width="760" height="266" rx="18" fill="#101B2A"/>
+<text x="40" y="34" fill="#A9BDD0" font-family="Arial,sans-serif" font-size="13" letter-spacing="2">INPUT GRID</text>
+<text x="442" y="34" fill="#A9BDD0" font-family="Arial,sans-serif" font-size="13" letter-spacing="2">REGION OUTPUT</text>
+<g transform="translate(40 52)" stroke="#101B2A" stroke-width="3">
+<path fill="#6BA6E3" d="M0 0H160V80H0Z"/><path fill="#5ABBA1" d="M0 80H80V160H0Z"/><path fill="#E8BD74" d="M80 80H160V160H80Z"/>
+<path fill="none" stroke="#101B2A" stroke-width="2" d="M40 0V160M80 0V160M120 0V160M0 40H160M0 80H160M0 120H160"/>
+</g>
+<path d="M265 131H393M380 118L393 131L380 144" fill="none" stroke="#8DA8BD" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="329" y="108" fill="#A9BDD0" font-family="Arial,sans-serif" font-size="12" text-anchor="middle">Partition</text>
+<g transform="translate(442 52)" stroke="#101B2A" stroke-width="3">
+<rect width="160" height="80" rx="5" fill="#6BA6E3"/><rect y="80" width="80" height="80" rx="5" fill="#5ABBA1"/><rect x="80" y="80" width="80" height="80" rx="5" fill="#E8BD74"/>
+<g fill="#101B2A" stroke="none" font-family="Arial,sans-serif" font-size="16" font-weight="bold" text-anchor="middle"><text x="80" y="46">A</text><text x="40" y="126">B</text><text x="120" y="126">C</text></g>
+</g>
+<g font-family="Arial,sans-serif" font-size="15" fill="#E2EDF7"><text x="40" y="239">16 cells</text><text x="442" y="239">3 regions · exact reconstruction</text></g>
+</svg>

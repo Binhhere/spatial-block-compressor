@@ -1,48 +1,28 @@
-# CSW310 - Spatial Block Compression Project
+# Spatial Block Compressor
 
-[![Language: Java](https://img.shields.io/badge/Language-Java_11+-orange.svg)](#)
-[![Algorithm: Tournament Greedy & DP](https://img.shields.io/badge/Algorithm-Multi--Strategy_Tournament-blue.svg)](#)
-[![Validation: 100% Passed](https://img.shields.io/badge/Validation-100%25_Passed-brightgreen.svg)](#)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+**Turn labelled grids into fewer rectangles and cuboids, without losing a single cell.**
 
-An ultra-high-performance spatial block compressor and standalone validation suite for 2D and 3D labelled models, engineered for the **CSW310 • Analysis and Design of Algorithms** course.
+A dependency-free Java implementation of lossless spatial decomposition for 2D maps and 3D voxel models. It chooses among several partitioning strategies and checks that the result reconstructs the original model exactly.
 
----
+![Java 11+](https://img.shields.io/badge/Java-11%2B-ED8B00?style=flat-square) [![MIT license](https://img.shields.io/badge/license-MIT-3D8065?style=flat-square)](LICENSE) ![Dimensions](https://img.shields.io/badge/dimensions-2D%20%2F%203D-456EAA?style=flat-square)
 
-## 👥 Team Information
+<div align="center">
+  <img src="assets/compression.svg" width="760" alt="Illustration: a 4 by 4 labelled grid represented by three rectangular regions">
+</div>
 
-- **Institution**: Eastern International University (EIU)
-- **Course**: CSW310 • Analysis and Design of Algorithms
-- **Repository**: [https://github.com/Binhhere/CSW310_Project](https://github.com/Binhhere/CSW310_Project)
-- **Team Members**:
-  1. **Trần Khánh Bình** — Student ID: `2231200127`
-  2. **Lý Trần Thu Ngân** — Student ID: `2231200132`
-  3. **Trần Thị Ngọc Thủy** — Student ID: `2131200044`
+## Results at a glance
 
----
+| Correctness | Regions saved | Largest input | Largest input runtime |
+| :---: | :---: | :---: | :---: |
+| **16/16** tests passed | **1,516** fewer than baseline | **4,194,304** cells | **1.32 s** |
 
-## ⚡ Architectural Highlights
+These are the project's recorded public-test measurements, not a new performance claim. The validator reported no gaps, overlaps or out-of-bounds regions. Timings depend on hardware and include JVM startup and I/O.
 
-1. **Independent Parent Block Decomposition**:
-   - Deconstructs global 2D/3D grids into independent parent subproblems in accordance with spatial constraints.
-2. **Adaptive Multi-Strategy Tournament**:
-   - **Guillotine Cut Dynamic Programming**: Minimum among partitions obtainable by recursive full cuts for 2D blocks with $V \le 256$.
-   - **Largest-Box-First**: Maximal monochromatic cuboid extraction for complex geometries ($V \le 4096$ in 3D).
-   - **Dynamic Best-Axis Greedy (3D)**: Evaluates all 6 dimension permutations dynamically per unvisited seed, prioritizing depth ($d$) for 3D scoring advantage (70% weight).
-   - **Multi-Permutation Directional Greedy**: Comprehensive forward and backward raster scans across coordinate permutations.
-   - **Iterative Pairwise Merging**: Post-processing consolidation merging co-planar adjacent cuboids.
-3. **Extreme Low-Level Engineering**:
-   - **Flat 1D `short[]` Label Grid**: One 16-bit label id per cell, contiguous memory layout ($8.0 \text{ MiB}$ for 4M cells), maximizing CPU L3 cache locality.
-   - **Epoch-Based Visited Buffer**: Reuses a single `int[]` buffer via monotonic timestamping (`runId++`), eliminating array allocation and clearing overhead.
-   - **Buffered UTF-8 I/O**: Each Unicode tag maps to a 16-bit label ID. Output reuses the UTF-8 bytes of each label name.
-   - **Adaptive Time-Budget Watchdog**: Prevents timeout on adversarial maps by checking 2.2s/3.0s limits inside blocks.
+<details>
+<summary>View the full public benchmark</summary>
 
----
-
-## 📊 Public Benchmark Results
-
-| Dataset | Dimensions ($X \times Y \times Z$) | Total Cells | Baseline Regions | Our Regions | Difference | Speed (ms) | Validator |
-| :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| Dataset | Dimensions | Cells | Baseline regions | Output regions | Difference | Runtime | Validator |
+| :---: | :---: | ---: | ---: | ---: | ---: | ---: | :---: |
 | **2.in** | $4 \times 4 \times 1$ | 16 | 11 | **9** | **-18.2%** | ~106 ms | PASS |
 | **3.in** | $24 \times 16 \times 1$ | 384 | 18 | **18** | 0 | ~98 ms | PASS |
 | **4.in** | $32 \times 16 \times 1$ | 512 | 20 | **18** | **-10.0%** | ~124 ms | PASS |
@@ -60,64 +40,55 @@ An ultra-high-performance spatial block compressor and standalone validation sui
 | **16.in** | $128 \times 128 \times 16$ | 262,144 | 9,346 | **9,170** | **-176** | ~638 ms | PASS |
 | **17.in** | $256 \times 256 \times 16$ | 1,048,576 | 25,161 | **24,776** | **-385** | ~1978 ms | PASS |
 
-- **Total Regions Saved**: 1,516 regions eliminated compared to baseline.
-- **Verification**: 100% passed across all tests (0 gaps, 0 overlaps, zero out-of-bounds).
+</details>
 
----
+## How it works
 
-## 🛠️ Build and Execution Guide
+1. **Decompose** the grid into independent parent blocks, preserving the required boundaries.
+2. **Compare** candidate partitions: guillotine dynamic programming for small 2D blocks, largest-box-first, directional greedy and best-axis greedy for 3D blocks.
+3. **Consolidate** compatible adjacent regions and retain the best available result.
+4. **Validate** coverage, label fidelity, boundaries and non-overlap independently.
 
-### 1. Compilation
-Navigate to the `solution/` directory and compile all source files using standard Java:
+The implementation uses a contiguous 16-bit label grid, reusable timestamped visit buffers and buffered UTF-8 I/O to reduce memory and allocation overhead. An adaptive time budget limits expensive strategies.
+
+Read the [algorithm analysis](solution/analysis.md) for the detailed design, complexity and correctness arguments.
+
+## Quick start
+
+Requires Java 11 or later; no external dependencies or build tools.
+
 ```bash
 cd solution
 javac *.java
+java Main < ../tests/0.in > output.out
+java Validator ../tests/0.in output.out
 ```
 
-### 2. Compression Execution
-Run `java Main`, providing input through standard input (`System.in`):
-```bash
-# On Linux / macOS / Git Bash:
-java Main < ../tests/0.in > output.out
+On Windows PowerShell, replace the compression command with:
 
-# On Windows PowerShell:
+```powershell
 cmd /c "java Main < ..\tests\0.in > output.out"
 ```
 
-### 3. Verification & Grading Tool
-Validate correctness and inspect compression metrics:
-```bash
-java Validator ../tests/0.in output.out
+Run the complete timed public test suite:
 
-# Time and validate all 16 graded public inputs:
+```bash
 java Grader
 ```
 
----
+## Explore the project
 
-## 📁 Repository Structure
+| Path | Purpose |
+| --- | --- |
+| [solution/](solution/) | Compressor, command-line runner, validator and grader |
+| [tests/](tests/) | Sample and public test inputs |
+| [Algorithm analysis](solution/analysis.md) | Design, complexity and benchmarks |
+| [Solution guide](solution/README.md) | Detailed build and execution instructions |
+| [Project specification](CSW310_Project_Statement.pdf) | Original course requirements |
+| [Submission archive](GroupID_SpatialCompression.zip) | Original packaged coursework |
 
-```text
-CSW310_Project/
-├── CSW310_Project_Statement.pdf       # Official course specification
-├── LICENSE                            # MIT License
-├── README.md                          # Repository documentation
-├── GroupID_SpatialCompression.zip     # Packaged submission archive
-├── tests/                             # Public test suite (0.in - 17.in)
-│   ├── 0.in / 0.out
-│   ├── 1.in / 1.out
-│   └── 2.in ... 17.in
-└── solution/
-    ├── Main.java                      # CLI runner & Fast I/O
-    ├── Compressor.java                # Multi-strategy compression tournament
-    ├── Validator.java                 # Standalone verification oracle
-    ├── analysis.md                    # In-depth algorithmic analysis report
-    ├── README.md                      # Solution-specific instructions
-    └── LICENSE                        # MIT License
-```
+## Credits
 
----
+Developed for **Analysis and Design of Algorithms (CSW310)** at Eastern International University by Trần Khánh Bình, Lý Trần Thu Ngân and Trần Thị Ngọc Thủy.
 
-## 📜 License
-This project is open-source under the terms of the [MIT License](LICENSE).
-Copyright (c) 2026 Trần Khánh Bình, Lý Trần Thu Ngân, Trần Thị Ngọc Thủy.
+Released under the [MIT License](LICENSE).
